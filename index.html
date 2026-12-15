@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v8.3 版寬調整）</title>
+<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v8.4 顯示模式複選修復＋版寬調整）</title>
 <style>
   :root {
     --bg: #f3f6fb;
@@ -597,7 +597,7 @@
 
 <!-- Fixed Right-Center Action Buttons (下一題 / 回合結算) -->
 <div id="rightDock" class="right-action-dock hidden">
-  <button id="btnSubmit" class="dock-btn dock-btn-submit" style="display:none;">下一題</button>
+  <button id="btnSubmit" class="dock-btn dock-btn-submit" style="display:none;">確認送出</button>
   <button id="btnNext" class="dock-btn dock-btn-next" style="display:none;">下一題 ➔</button>
 </div>
 
@@ -2194,7 +2194,9 @@ function updateDockButtons() {
 
   // Right-center buttons: 下一題 / 回合結算（未答＝鎖定答案並前進，已答＝前進）
   if (!state.curSubmitted) {
-    btnSubmit.textContent = (state.qIdxInRound + 1 < list.length) ? "下一題" : "回合結算";
+    btnSubmit.textContent = isHiddenMode()
+      ? ((state.qIdxInRound + 1 < list.length) ? "下一題" : "回合結算")
+      : "確認送出";
     btnNext.style.display = "none";
     if (isMulti || isHiddenMode()) {
       btnSubmit.style.display = "flex";
@@ -2237,7 +2239,7 @@ document.getElementById("btnJumpCurrent").addEventListener("click", () => {
 });
 
 document.getElementById("btnSubmit").addEventListener("click", () => {
-  if (!state.curSubmitted && state.curSelected.size > 0) submitAnswer(null, true); // v8：送出後直接進下一題
+  if (!state.curSubmitted && state.curSelected.size > 0) submitAnswer(null, isHiddenMode()); // v8.4：隱藏模式送出後直接進下一題；顯示模式留在原題展示對錯與解析
 });
 
 document.getElementById("btnReAnswer").addEventListener("click", () => {
