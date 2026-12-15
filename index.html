@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v8.4 顯示模式複選修復＋版寬調整）</title>
+<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v8.6 重答 session 修復＋重答清空＋版寬調整）</title>
 <style>
   :root {
     --bg: #f3f6fb;
@@ -606,7 +606,7 @@
   <div id="menuView" class="menu-card">
     <div class="menu-header">
       <h1>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版）</h1>
-      <p>完整收錄 5 項工作項目共 874 題與 64 張原題圖檔（完全離線可用）。選錯時僅深入解析該個別選項為何錯誤及其英文全文／中文名稱／真正功能（絕不破題）；選對時完整解析所有 4 個選項功能；展開「詳細解說」時，最上方優先呈現參考文件同款深天藍色「【解析】」，並以虛線區隔下方的英文縮寫全文與核心作用、計算過程及系統知識總表。選項編號採用「1～4」：所有題目（單選與複選）每次顯示皆自動亂數排列選項，標準答案位置隨之變化；參考文件【解析】中提及的選項編號（①②③④）會自動換算成目前顯示位置的「選項N」，與上方選項編號完全一致。作答過程中可隨時點擊左側「⬅ 上一題」回頭檢視先前題目；於「回合結算」前可回頭重答先前題目（重選即隨最新答案即時更新測驗成績），結算後則僅供回顧查閱；再點擊「下一題 ➔」返回繼續作答。</p>
+      <p>完整收錄 5 項工作項目共 874 題與 64 張原題圖檔（完全離線可用）。選錯時僅深入解析該個別選項為何錯誤及其英文全文／中文名稱／真正功能（絕不破題）；選對時完整解析所有 4 個選項功能；展開「詳細解說」時，最上方優先呈現參考文件同款深天藍色「【解析】」，並以虛線區隔下方的英文縮寫全文與核心作用、計算過程及系統知識總表。選項編號採用「1～4」：所有題目（單選與複選）每次顯示皆自動亂數排列選項，標準答案位置隨之變化；參考文件【解析】中提及的選項編號（①②③④）會自動換算成目前顯示位置的「選項N」，與上方選項編號完全一致。作答過程中可隨時點擊左側「⬅ 上一題」回頭檢視先前題目；於「回合結算」前可回頭重答先前題目（會先清空全部選項再重新作答，測驗成績隨最新答案即時更新），結算後則僅供回顧查閱；再點擊「下一題 ➔」返回繼續作答。</p>
     </div>
 
     <div class="form-section">
@@ -1604,7 +1604,8 @@ let state = {
   curInspectIdx: null,
   roundSettled: false,
   reAnswering: false,
-  reAnswerSnapshot: null
+  reAnswerSnapshot: null,
+  hiddenReAnsStarted: false
 };
 
 const OPT_LABELS = ["1", "2", "3", "4"];
@@ -1777,6 +1778,7 @@ function startRound(rIdx) {
   state.roundSettled = false;
   state.reAnswering = false;
   state.reAnswerSnapshot = null;
+  state.hiddenReAnsStarted = false;
   showView("quiz");
   renderQuestion();
 }
@@ -1791,6 +1793,7 @@ function startRemedial() {
   state.roundSettled = false;
   state.reAnswering = false;
   state.reAnswerSnapshot = null;
+  state.hiddenReAnsStarted = false;
   showView("quiz");
   renderQuestion();
 }
@@ -1809,7 +1812,7 @@ function isHiddenMode() {
 }
 
 function buildHiddenLockHtml() {
-  return `<div class="lock-card">🔒 <strong>隱藏模式</strong>：標準答案、對錯標示與解析目前隱藏中，將於「回合結算」揭露（含答錯題號）。結算前可點選選項重選重新作答，成績隨最新答案即時更新；結算後可進行「錯題補測」作為答案解析複習時段（該時段恢復顯示對錯與解析，不計分）。</div>`;
+  return `<div class="lock-card">🔒 <strong>隱藏模式</strong>：標準答案、對錯標示與解析目前隱藏中，將於「回合結算」揭露（含答錯題號）。結算前可點選選項重答（會先清空全部選項再重新作答），成績隨最新答案即時更新；結算後可進行「錯題補測」作為答案解析複習時段（該時段恢復顯示對錯與解析，不計分）。</div>`;
 }
 
 function updateTopBar() {
@@ -1851,6 +1854,7 @@ function renderQuestion() {
   const list = getActiveList();
   state.reAnswering = false;
   state.reAnswerSnapshot = null;
+  state.hiddenReAnsStarted = false;
   const q = list[state.qIdxInRound];
   const isMulti = q.a.length > 1;
   const existingSlot = state.roundSlots[state.qIdxInRound];
@@ -1882,7 +1886,7 @@ function renderQuestion() {
   if (isReviewingPrevious()) {
     reviewBanner.style.display = "flex";
     document.getElementById("reviewBannerText").innerHTML = canReAnswerNow()
-      ? `🔁 <strong>回頭看之前題目（可重答・成績隨之更新）</strong>：此題已完成作答。「回合結算」前可重選選項重新作答，測驗成績依最新答案即時更新（隱藏模式：直接點選項重選）；結算後則僅供回顧。`
+      ? `🔁 <strong>回頭看之前題目（可重答・成績隨之更新）</strong>：此題已完成作答。「回合結算」前可重答此題（會先清空全部選項再重新作答），測驗成績依最新答案即時更新；結算後則僅供回顧。`
       : `🔍 <strong>回頭看之前題目（不列入測試答題）</strong>：此題已結算，目前僅供回顧檢視與點選各選項查閱解析，不會更動測驗成績。`;
     if (state.frontierIdx - state.qIdxInRound > 1) {
       btnJumpCur.style.display = "inline-block";
@@ -2032,7 +2036,15 @@ function onOptionClick(sIdx) {
     }
   } else {
     if (canReAnswerNow()) {
-      if (isHiddenMode() || state.reAnswering) {
+      if (isHiddenMode()) {
+        if (!state.hiddenReAnsStarted) {
+          state.hiddenReAnsStarted = true;
+          state.curSelected.clear(); // v8.5：重答先清空全部選項再作答
+        }
+        reSelectOption(sIdx);
+        return;
+      }
+      if (state.reAnswering) {
         reSelectOption(sIdx);
         return;
       }
@@ -2086,8 +2098,6 @@ function resubmitAnswer(inspectIdx) {
       state.roundWrongQs = state.roundWrongQs.filter(x => x !== q);
     }
   }
-  state.reAnswering = false;
-  state.reAnswerSnapshot = null;
   if (inspectIdx !== undefined && inspectIdx !== null) {
     state.curInspectIdx = inspectIdx;
   } else {
@@ -2118,8 +2128,8 @@ function updateReAnswerBar() {
   btnRe.style.display = state.reAnswering ? "none" : "";
   btnCancel.style.display = state.reAnswering ? "" : "none";
   hint.textContent = state.reAnswering
-    ? "重答中：點選項重選即即時更新成績（或按取消還原原答案）。"
-    : "回合結算前可重答此題：重選即隨最新答案即時更新成績。";
+    ? "重答中：已清空全部選項，請重新選答（或按取消還原原答案）；選定即即時更新成績。"
+    : "回合結算前可重答此題：會先清空全部選項再重新作答，成績依最新答案即時更新。";
 }
 
 function submitAnswer(inspectIdx, autoAdvance) {
@@ -2212,12 +2222,10 @@ function updateDockButtons() {
 }
 
 function cancelReAnswerOnLeave() {
-  if (state.reAnswering) {
-    state.curSelected = new Set(state.reAnswerSnapshot);
-    state.reAnswering = false;
-    state.reAnswerSnapshot = null;
-    resubmitAnswer(null); // 成績還原到原答案
-  }
+  // v8.6：離開題目只關閉重答 session；最新答案已即時重送（resubmit），隨 slot 保存；
+  // 要還原原答案請按「✕ 取消重答」（會還原並重新計分）
+  state.reAnswering = false;
+  state.reAnswerSnapshot = null;
 }
 
 document.getElementById("btnPrev").addEventListener("click", () => {
@@ -2246,6 +2254,7 @@ document.getElementById("btnReAnswer").addEventListener("click", () => {
   if (!canReAnswerNow()) return;
   state.reAnswering = true;
   state.reAnswerSnapshot = new Set(state.curSelected);
+  state.curSelected.clear(); // v8.5：重答先清空 4 個選項再重新作答
   state.curInspectIdx = null;
   renderOptions();
   updateDockButtons();
@@ -2254,7 +2263,10 @@ document.getElementById("btnReAnswer").addEventListener("click", () => {
 
 document.getElementById("btnCancelReAnswer").addEventListener("click", () => {
   if (!state.reAnswering) return;
-  cancelReAnswerOnLeave();
+  state.curSelected = new Set(state.reAnswerSnapshot);
+  state.reAnswering = false;
+  state.reAnswerSnapshot = null;
+  resubmitAnswer(null); // 還原原答案並重新計分（resubmitAnswer 會同步 UI 與成績）
 });
 
 document.getElementById("btnNext").addEventListener("click", () => {
