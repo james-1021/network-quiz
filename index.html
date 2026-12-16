@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v8.6 重答 session 修復＋重答清空＋版寬調整）</title>
+<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v9.5 6/7 項大字體）</title>
 <style>
   :root {
     --bg: #f3f6fb;
@@ -116,7 +116,7 @@
     padding: 24px 158px 64px 158px;
   }
   .app-shell.menu-mode {
-    max-width: 1140px;
+    max-width: 1560px; /* v9.2：選單也寬版 */
     padding: 32px 20px 64px;
   }
 
@@ -186,7 +186,7 @@
     border-radius: 18px;
     padding: 30px 32px;
     box-shadow: var(--shadow);
-    max-width: 1040px;
+    max-width: 1280px; /* v9.2：選單寬版 */
     margin: 0 auto;
   }
   .menu-header h1 { margin: 0 0 6px; font-size: 24px; color: #0f172a; }
@@ -209,7 +209,8 @@
   }
   .wi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* v9.2：寬版 7 卡一排 */
+    grid-auto-rows: 1fr;
     gap: 10px;
   }
   .wi-item {
@@ -222,6 +223,7 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
+    min-height: 96px; /* v9.2：卡片矮一點 */
   }
   .wi-item:hover { border-color: #93c5fd; }
   .wi-item.active {
@@ -231,6 +233,31 @@
   }
   .wi-item-title { font-weight: 700; font-size: 14.5px; color: #0f172a; }
   .wi-item-meta { font-size: 12px; color: var(--muted); }
+
+  /* v9：第 6 項（組合複選）與第 7 項（回合數） */
+  .wi6-cbs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .wi6-cb {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 600; color: #334155; cursor: pointer; user-select: none;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px;
+  }
+  .wi6-cb-all { width: 100%; justify-content: center; font-weight: 700; }
+  .wi6-cb input { accent-color: var(--primary); cursor: pointer; width: 15px; height: 15px; }
+  .wi6-cb.checked { border-color: var(--primary); background: var(--primary-soft); }
+  .wi6-total { margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--primary); }
+  .wi7-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+  .wi7-lbl { font-size: 15px; font-weight: 600; color: #334155; }
+  .wi7-input {
+    width: 64px; padding: 7px 8px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 16px; font-weight: 700; text-align: center; font-family: inherit;
+  }
+  .wi7-btn {
+    background: var(--primary); color: #fff; border: none; border-radius: 8px;
+    padding: 7px 14px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .wi7-btn:hover { background: var(--primary-hover); }
+  .wi7-btn.ghost { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .wi7-btn.ghost:hover { background: var(--primary-soft); }
 
   .range-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
   .check-pill {
@@ -569,6 +596,9 @@
   .wi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .wi-item-title { font-size: 13.5px; }
   .wi-item-meta { font-size: 11.5px; }
+  .wi6-cb { font-size: 13px; padding: 4px 8px; }
+  .wi7-input { width: 58px; }
+  .wi7-lbl { font-size: 14px; }
   .check-pill { padding: 7px 12px; font-size: 13px; }
   .radio-pill { padding: 8px 14px; font-size: 13px; }
   .range-inputs { font-size: 13px; }
@@ -586,6 +616,13 @@
   .summary-actions button { width: 100%; }
   .wrong-list { font-size: 12.5px; }
 }
+  /* v9.3：桌面寬版選單（≥769px）：1–5 第一列、6–7 第二列 */
+  @media (min-width: 769px) {
+    .form-section { padding: 14px 8px; }
+    .wi-grid { gap: 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .wi-item[data-wi="6"] { grid-column: span 3; }
+    .wi-item[data-wi="7"] { grid-column: span 2; }
+  }
 </style>
 </head>
 <body>
@@ -610,7 +647,7 @@
     </div>
 
     <div class="form-section">
-      <div class="form-label">1. 工作項目（1～5）</div>
+      <div class="form-label">1. 工作項目（1～7）</div>
       <div id="wiGrid" class="wi-grid"></div>
     </div>
 
@@ -1605,7 +1642,10 @@ let state = {
   roundSettled: false,
   reAnswering: false,
   reAnswerSnapshot: null,
-  hiddenReAnsStarted: false
+  hiddenReAnsStarted: false,
+  wiComboSel: [],
+  roundsOverride: null,
+  effRoundSize: null
 };
 
 const OPT_LABELS = ["1", "2", "3", "4"];
@@ -1652,17 +1692,139 @@ function initMenu() {
     `;
     div.onclick = () => {
       state.selectedWI = w;
+      // v9.4：單選 1～5 時，第 6 項組合複選全數清掉（不打勾）
+      const cDiv = document.querySelector('.wi-item[data-wi="6"]');
+      if (cDiv) {
+        cDiv.querySelectorAll("input[data-wicb]").forEach(cb => { cb.checked = false; });
+        const all6 = document.getElementById("wi6All");
+        if (all6) all6.checked = false;
+        state.wiComboSel = [];
+        syncWi6UI();
+      }
       updateMenuUI();
     };
     wiGrid.appendChild(div);
   });
+
+  // ── 第 6 項：組合複選（5 個工作項目皆可勾，預設不打勾；與 5 個單選項目獨立）──
+  const comboDiv = document.createElement("div");
+  comboDiv.className = "wi-item";
+  comboDiv.dataset.wi = "6";
+  comboDiv.innerHTML = `
+    <div class="wi-item-title">🔀 6. 組合複選</div>
+    <div class="wi-item-meta" id="wi6Meta">預設不打勾：勾選以合併題庫</div>
+    <div class="wi6-cbs">
+      <label class="wi6-cb wi6-cb-all"><input type="checkbox" id="wi6All"> 全選 5 項</label>
+      ${availableKeys.map(wk => { const ww = parseInt(wk, 10); const inf = QUIZ_PAYLOAD.db[wk];
+        return `<label class="wi6-cb"><input type="checkbox" data-wicb="${ww}"> 0${ww} ${inf.name}（${inf.count}）</label>`; }).join("")}
+    </div>
+    <div class="wi6-total" id="wi6Total" style="display:none;"></div>
+  `;
+  comboDiv.addEventListener("click", (e) => {
+    if (e.target.closest(".wi6-cbs")) return; // 點勾選區不觸發「啟用組合模式」
+    state.selectedWI = 6;
+    updateMenuUI();
+  });
+  comboDiv.querySelectorAll("input[data-wicb]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      state.wiComboSel = [...comboDiv.querySelectorAll("input[data-wicb]:checked")].map(x => parseInt(x.dataset.wicb, 10));
+      document.getElementById("chkAll").checked = true; // 測試範圍跟隨組合總題數（1～總數）
+      state.selectedWI = 6; // v9.1：勾選＝啟用組合模式（從 1-5 跳到第 6 項），即時生效
+      syncWi6UI();
+      updateMenuUI();
+    });
+  });
+  wiGrid.appendChild(comboDiv); // 先掛上 DOM 再綁事件
+  document.getElementById("wi6All").addEventListener("change", (e) => {
+    comboDiv.querySelectorAll("input[data-wicb]").forEach(cb => { cb.checked = e.target.checked; });
+    state.wiComboSel = e.target.checked ? availableKeys.map(k => parseInt(k, 10)) : [];
+    if (e.target.checked) document.getElementById("chkAll").checked = true;
+    if (e.target.checked) state.selectedWI = 6; // 全選＝啟用組合模式
+    syncWi6UI();
+    updateMenuUI();
+  });
+
+  // ── 第 7 項：回合數（原本回合數＋可直接修改／確認／還原）──
+  const roundsDiv = document.createElement("div");
+  roundsDiv.className = "wi-item";
+  roundsDiv.dataset.wi = "7";
+  roundsDiv.innerHTML = `
+    <div class="wi-item-title">🔢 7. 回合數</div>
+    <div class="wi-item-meta" id="wi7Meta">原本：—</div>
+    <div class="wi7-row">
+      <span class="wi7-lbl">設為</span>
+      <input type="number" id="inpRounds" class="wi7-input" min="1" value="1">
+      <span class="wi7-lbl">回合</span>
+      <button id="btnRoundsOk" class="wi7-btn">確認</button>
+      <button id="btnRoundsReset" class="wi7-btn ghost">還原</button>
+    </div>
+  `;
+  wiGrid.appendChild(roundsDiv);
+
+  document.getElementById("btnRoundsOk").addEventListener("click", () => {
+    const total = currentMenuTotal();
+    let v = parseInt(document.getElementById("inpRounds").value, 10);
+    if (isNaN(v) || v < 1) v = 1;
+    if (total > 0) v = Math.min(v, total);
+    state.roundsOverride = v;
+    updateMenuUI();
+    document.querySelectorAll(".wi-item").forEach(el => el.classList.remove("active"));
+    document.querySelector('.wi-item[data-wi="7"]').classList.add("active"); // v9.1：確認後跳轉到第 7 項
+  });
+  document.getElementById("btnRoundsReset").addEventListener("click", () => {
+    state.roundsOverride = null;
+    updateMenuUI(); // active 自動回到目前 scope 項目（1-5 或第 6 項）
+    document.querySelector('.wi-item[data-wi="7"]').classList.remove("active");
+  });
+
+  syncWi6UI();
   updateMenuUI();
 }
 
+// 目前選單對應之「題庫總題數」（單選工作項目 or 組合複選）
+function currentMenuTotal() {
+  if (state.selectedWI === 6) {
+    return state.wiComboSel.slice().sort((a, b) => a - b).reduce((s, w) => s + QUIZ_PAYLOAD.db[String(w)].count, 0);
+  }
+  return QUIZ_PAYLOAD.db[String(state.selectedWI)].count;
+}
+
+// 更新第 6 項顯示（勾選狀態／總題數）與第 7 項（原本回合數／輸入框）
+function syncWi6UI() {
+  const comboDiv = document.querySelector('.wi-item[data-wi="6"]');
+  if (!comboDiv) return;
+  const sel = state.wiComboSel.slice().sort((a, b) => a - b);
+  const total = sel.reduce((s, w) => s + QUIZ_PAYLOAD.db[String(w)].count, 0);
+  const all = document.getElementById("wi6All");
+  all.checked = sel.length === Object.keys(QUIZ_PAYLOAD.db).length;
+  comboDiv.querySelectorAll("input[data-wicb]").forEach(cb => {
+    cb.closest(".wi6-cb").classList.toggle("checked", sel.includes(parseInt(cb.dataset.wicb, 10)));
+  });
+  const meta = document.getElementById("wi6Meta");
+  const tot = document.getElementById("wi6Total");
+  if (sel.length === 0) {
+    meta.textContent = "預設不打勾：勾選以合併題庫";
+    tot.style.display = "none";
+  } else {
+    meta.textContent = "已勾選：" + sel.map(w => "0" + w).join("＋");
+    tot.style.display = "block";
+    tot.textContent = "總題數 " + total + "（" + sel.map(w => "0" + w + " " + QUIZ_PAYLOAD.db[String(w)].name).join("＋") + "）";
+  }
+  // 第 7 項：原本回合數（依目前測試範圍題數）
+  const cnt = Math.max(1, (parseInt(document.getElementById("inpEnd").value, 10) || 1) - (parseInt(document.getElementById("inpStart").value, 10) || 1) + 1);
+  const origRounds = Math.ceil(cnt / ROUND_SIZE);
+  const meta7 = document.getElementById("wi7Meta");
+  const inp7 = document.getElementById("inpRounds");
+  meta7.textContent = "原本：" + origRounds + " 回合" + (state.roundsOverride !== null ? "・已改：" + state.roundsOverride + " 回合" : "");
+  inp7.value = state.roundsOverride !== null ? state.roundsOverride : origRounds;
+}
+
 function updateMenuUI() {
-  const info = QUIZ_PAYLOAD.db[String(state.selectedWI)];
-  const minNo = info.minNo || 1;
-  const maxNo = info.maxNo || info.count;
+  const isCombo = state.selectedWI === 6;
+  const info = isCombo ? null : QUIZ_PAYLOAD.db[String(state.selectedWI)];
+  const totalNow = currentMenuTotal();
+  const minNo = 1;
+  const maxNo = isCombo ? totalNow : (info.maxNo || info.count);
   document.querySelectorAll(".wi-item").forEach(el => {
     el.classList.toggle("active", parseInt(el.dataset.wi, 10) === state.selectedWI);
   });
@@ -1701,11 +1863,23 @@ function updateMenuUI() {
   state.rangeStart = parseInt(inpStart.value, 10);
   state.rangeEnd = parseInt(inpEnd.value, 10);
   const count = state.rangeEnd - state.rangeStart + 1;
-  const rounds = Math.ceil(count / ROUND_SIZE);
+  const rounds = state.roundsOverride !== null && state.roundsOverride > 0 ? state.roundsOverride : Math.ceil(count / ROUND_SIZE);
   const orderText = state.orderMode === "seq" ? "依序出題" : "隨機出題（不重複）";
 
+  let scopeText;
+  if (isCombo) {
+    const sel = state.wiComboSel.slice().sort((a, b) => a - b);
+    scopeText = sel.length > 0
+      ? `<strong>組合：工作項目 ${sel.map(w => "0" + w).join("＋")}</strong>（合併共 ${totalNow} 題，第 ${state.rangeStart}～${state.rangeEnd} 題）`
+      : `<strong>組合：尚未勾選任何工作項目</strong>（請於第 6 項勾選，無法開始）`;
+  } else {
+    scopeText = `已選擇：<strong>工作項目 0${state.selectedWI}</strong>（第 ${state.rangeStart}～${state.rangeEnd} 題，共 <strong>${count}</strong> 題）`;
+  }
+  const btnStart = document.getElementById("btnStart");
+  btnStart.disabled = isCombo && state.wiComboSel.length === 0;
   document.getElementById("menuPreview").innerHTML =
-    `已選擇：<strong>工作項目 0${state.selectedWI}</strong>（第 ${state.rangeStart}～${state.rangeEnd} 題，共 <strong>${count}</strong> 題 · 分 <strong>${rounds}</strong> 回合 · ${orderText}）`;
+    `${scopeText} · 分 <strong>${rounds}</strong> 回合 · ${orderText}`;
+  syncWi6UI();
 }
 
 document.getElementById("chkAll").addEventListener("change", updateMenuUI);
@@ -1730,12 +1904,23 @@ document.querySelectorAll('input[name="revealMode"]').forEach(r => {
 
 document.getElementById("btnStart").addEventListener("click", () => {
   updateMenuUI();
-  const info = QUIZ_PAYLOAD.db[String(state.selectedWI)];
-  let selected = info.questions.filter(q => q.n >= state.rangeStart && q.n <= state.rangeEnd);
+  let selected;
+  if (state.selectedWI === 6) {
+    if (state.wiComboSel.length === 0) return; // 未勾選：不開始
+    const pool = state.wiComboSel.slice().sort((a, b) => a - b)
+      .flatMap(w => QUIZ_PAYLOAD.db[String(w)].questions);
+    selected = pool.slice(state.rangeStart - 1, state.rangeEnd);
+  } else {
+    const info = QUIZ_PAYLOAD.db[String(state.selectedWI)];
+    selected = info.questions.filter(q => q.n >= state.rangeStart && q.n <= state.rangeEnd);
+  }
   if (state.orderMode === "rand") {
     selected = shuffleNoRepeat(selected);
   }
   state.allQuestions = selected;
+  // v9：回合數（第 7 項可修改）→ 每回合題數
+  const M = state.roundsOverride !== null ? state.roundsOverride : Math.ceil(selected.length / ROUND_SIZE);
+  state.effRoundSize = Math.max(1, Math.ceil(selected.length / Math.max(1, M)));
   state.roundIndex = 0;
   state.officialAnswered = 0;
   state.officialCorrect = 0;
@@ -1766,8 +1951,9 @@ function saveCurrentSlot() {
 function startRound(rIdx) {
   state.roundIndex = rIdx;
   state.isRemedial = false;
-  const start = rIdx * ROUND_SIZE;
-  const end = Math.min(start + ROUND_SIZE, state.allQuestions.length);
+  const size = state.effRoundSize || ROUND_SIZE;
+  const start = rIdx * size;
+  const end = Math.min(start + size, state.allQuestions.length);
   state.currentRoundQs = state.allQuestions.slice(start, end);
   state.qIdxInRound = 0;
   state.frontierIdx = 0;
@@ -1816,11 +2002,14 @@ function buildHiddenLockHtml() {
 }
 
 function updateTopBar() {
-  const info = QUIZ_PAYLOAD.db[String(state.selectedWI)];
   const list = getActiveList();
-  const totalRounds = Math.ceil(state.allQuestions.length / ROUND_SIZE);
-
-  document.getElementById("topWorkItem").textContent = `工作項目 0${state.selectedWI}：${info.name}`;
+  const totalRounds = Math.ceil(state.allQuestions.length / (state.effRoundSize || ROUND_SIZE));
+  if (state.selectedWI === 6) {
+    document.getElementById("topWorkItem").textContent = "工作項目 " + state.wiComboSel.slice().sort((a, b) => a - b).map(w => "0" + w).join("＋") + "（組合）";
+  } else {
+    const info = QUIZ_PAYLOAD.db[String(state.selectedWI)];
+    document.getElementById("topWorkItem").textContent = `工作項目 0${state.selectedWI}：${info.name}`;
+  }
   const modeBadge = document.getElementById("topModeBadge");
   if (isReviewingPrevious()) {
     modeBadge.className = "badge badge-warn";
@@ -1903,7 +2092,9 @@ function renderQuestion() {
   typeBadge.className = "badge " + (isMulti ? "badge-multi" : "badge-single");
   typeBadge.textContent = isMulti ? `複選題（須全選對且無誤選）` : "單選題";
 
-  document.getElementById("qOrigNo").textContent = `原始題號：第 ${q.n} 題`;
+  document.getElementById("qOrigNo").textContent = (state.selectedWI === 6)
+    ? `工作項目 0${q.w} · 第 ${q.n} 題`
+    : `原始題號：第 ${q.n} 題`;
   document.getElementById("qRoundIndex").textContent =
     (isReviewingPrevious() ? "回顧檢視第 " : (state.isRemedial ? "補測第 " : "本回合第 ")) + `${state.qIdxInRound + 1} / ${list.length} 題`;
 
@@ -2285,7 +2476,7 @@ document.getElementById("btnToggleDetail").addEventListener("click", () => {
 function showRoundSummary() {
   showView("summary");
   state.roundSettled = true;
-  const totalRounds = Math.ceil(state.allQuestions.length / ROUND_SIZE);
+  const totalRounds = Math.ceil(state.allQuestions.length / (state.effRoundSize || ROUND_SIZE));
   const hasNextRound = (state.roundIndex + 1) < totalRounds;
   const totalRate = state.officialAnswered > 0 ? ((state.officialCorrect / state.officialAnswered) * 100).toFixed(1) : "0.0";
 
