@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v9.5 6/7 項大字體）</title>
+<title>17200 網路架設乙級學科 · 互動模擬測驗（選項 1～4 與參考編號自動對齊版 · 全題庫 874 題離線版 · v9.6 手機精簡）</title>
 <style>
   :root {
     --bg: #f3f6fb;
@@ -599,6 +599,17 @@
   .wi6-cb { font-size: 13px; padding: 4px 8px; }
   .wi7-input { width: 58px; }
   .wi7-lbl { font-size: 14px; }
+  /* v9.6：手機精簡「工作項目（1～7）」——縮卡片內距、去 min-height、每列自適應高度（不統一撐高） */
+  .wi-grid { grid-auto-rows: auto; }
+  .wi-item { padding: 7px 8px; gap: 2px; min-height: 0; }
+  .wi-item-title { font-size: 12.5px; }
+  .wi-item-meta { font-size: 10.5px; line-height: 1.25; }
+  .wi6-cbs { margin-top: 5px; gap: 4px; }
+  .wi6-cb { padding: 3px 6px; gap: 4px; }
+  .wi6-cb input { width: 13px; height: 13px; }
+  .wi6-total { font-size: 13.5px; margin-top: 5px; }
+  .wi7-row { margin-top: 5px; gap: 6px; }
+  .wi7-btn { padding: 5px 10px; font-size: 12.5px; }
   .check-pill { padding: 7px 12px; font-size: 13px; }
   .radio-pill { padding: 8px 14px; font-size: 13px; }
   .range-inputs { font-size: 13px; }
@@ -1687,8 +1698,8 @@ function initMenu() {
     div.className = "wi-item" + (w === state.selectedWI ? " active" : "");
     div.dataset.wi = String(w);
     div.innerHTML = `
-      <div class="wi-item-title">工作項目 0${w}：${info.name}</div>
-      <div class="wi-item-meta">共 ${info.count} 題（單選 ${singleCnt} ／ 複選 ${multiCnt}）</div>
+      <div class="wi-item-title">0${w} ${info.name}</div>
+      <div class="wi-item-meta">共 ${info.count} 題（單選 ${singleCnt}／複選 ${multiCnt}）</div>
     `;
     div.onclick = () => {
       state.selectedWI = w;
@@ -1714,9 +1725,9 @@ function initMenu() {
     <div class="wi-item-title">🔀 6. 組合複選</div>
     <div class="wi-item-meta" id="wi6Meta">預設不打勾：勾選以合併題庫</div>
     <div class="wi6-cbs">
-      <label class="wi6-cb wi6-cb-all"><input type="checkbox" id="wi6All"> 全選 5 項</label>
+      <label class="wi6-cb wi6-cb-all"><input type="checkbox" id="wi6All"> 全選</label>
       ${availableKeys.map(wk => { const ww = parseInt(wk, 10); const inf = QUIZ_PAYLOAD.db[wk];
-        return `<label class="wi6-cb"><input type="checkbox" data-wicb="${ww}"> 0${ww} ${inf.name}（${inf.count}）</label>`; }).join("")}
+        return `<label class="wi6-cb"><input type="checkbox" data-wicb="${ww}"> 0${ww} ${inf.name}</label>`; }).join("")}
     </div>
     <div class="wi6-total" id="wi6Total" style="display:none;"></div>
   `;
